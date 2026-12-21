@@ -14,47 +14,62 @@ h1{font-size:28px;line-height:1.2;margin:26px 0 8px}p.sub{color:#4a5672;font-siz
 .day{flex:0 0 auto;border:1px solid #e1e6f0;border-radius:12px;padding:10px 12px;text-align:center;cursor:pointer;background:#fff;min-width:68px}
 .day b{display:block;font-size:18px}.day small{font-size:12px;color:#7a86a3}
 .day.on,.slot.on{background:#2f6bff;border-color:#2f6bff;color:#fff}.day.on small{color:#dfe7ff}
+.day.off{opacity:.35;cursor:default}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
 .slot{border:1px solid #e1e6f0;border-radius:10px;padding:10px 0;text-align:center;cursor:pointer;font-weight:600;font-size:14px;background:#fff}
+.slot.off{opacity:.35;text-decoration:line-through;cursor:default}
+.empty{color:#7a86a3;font-size:14px;grid-column:1/-1;padding:8px 0}
 input{width:100%;border:1px solid #e1e6f0;border-radius:10px;padding:12px;font:inherit;font-size:15px;margin-top:8px}
+input.bad{border-color:#e5484d}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 button{width:100%;margin-top:16px;border:0;border-radius:12px;padding:15px;font:inherit;font-weight:700;font-size:16px;background:#0d1933;color:#fff;cursor:pointer}
 button:disabled{opacity:.4;cursor:default}.note{font-size:13px;color:#7a86a3;margin-top:12px;line-height:1.5}
+.err{color:#e5484d;font-size:13px;margin-top:10px;min-height:1em}
 .done{display:none;text-align:center;padding:30px 10px}.done h2{font-size:22px;margin-bottom:8px}
 </style></head><body><div class="wrap">
 <div class="brand"><span class="dot"></span>Cranehive Technologies</div>
 <h1 id="h">Book a 15-minute website call</h1>
-<p class="sub" id="s">Pick a time that suits you. We'll walk you through your website template and answer any questions.</p>
+<p class="sub">Pick a time that suits you. We'll walk you through your website template and answer any questions.</p>
 <div class="card" id="form">
 <div class="lbl">Day</div><div class="days" id="days"></div>
-<div class="lbl" style="margin-top:18px">Time (Pakistan time)</div><div class="slots" id="slots"></div>
+<div class="lbl" style="margin-top:18px">Time (Pakistan time)</div><div class="slots" id="slots"><div class="empty">Pick a day first.</div></div>
 <div class="lbl" style="margin-top:18px">Your details</div>
-<input id="nm" placeholder="Your name" autocomplete="name"><input id="ph" placeholder="Phone number (optional)" autocomplete="tel" inputmode="tel">
-<button id="go" disabled>Request this time</button>
-<p class="note">This opens your email app with the request ready. Press send there, and we'll confirm your time by email.</p>
+<input id="nm" placeholder="Your name" autocomplete="name" maxlength="80">
+<input id="em" placeholder="Email address" type="email" autocomplete="email" inputmode="email" maxlength="120">
+<input id="ph" placeholder="Phone number" autocomplete="tel" inputmode="tel" maxlength="20">
+<input id="bz" placeholder="Business name" autocomplete="organization" maxlength="80">
+<input id="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button id="go" disabled>Book this time</button>
+<div class="err" id="err"></div>
+<p class="note">You'll get an email from admin@cranehive.com with your meeting link.</p>
 </div>
-<div class="card done" id="done"><h2>Almost done</h2><p class="sub">Press send in your email app. We'll confirm your call by email from admin@cranehive.com.</p></div>
+<div class="card done" id="done"><h2>You're booked</h2><p class="sub" id="dmsg"></p></div>
 </div>
 <script>
 (function(){
+var ACTION='https://docs.google.com/forms/d/e/1FAIpQLSfjBMELlMxrnK5N2nn3sG3DAEewvExDexSin-CPfEn8VBAWJA/formResponse',E={"slot":"entry.1905144129","name":"entry.224225248","email":"entry.1256361","phone":"entry.873197760","business":"entry.2044551831"};
 var q=new URLSearchParams(location.search),biz=(q.get('b')||'').slice(0,80);
-if(biz){document.getElementById('h').textContent='Book a call about '+biz+"'s website";}
-var days=[],d=new Date(),pk=function(x){return new Date(x.toLocaleString('en-US',{timeZone:'Asia/Karachi'}))};
-var now=pk(new Date()),cur=new Date(now);cur.setHours(0,0,0,0);
-while(days.length<7){cur.setDate(cur.getDate()+1);if(cur.getDay()!==0)days.push(new Date(cur));}
+var bz=document.getElementById('bz');if(biz){bz.value=biz;document.getElementById('h').textContent='Book a call about '+biz+"'s website";}
+var TIMES=['11:00','11:30','12:00','12:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00','18:30'];
 var W=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-var times=['11:00 AM','11:30 AM','12:00 PM','12:30 PM','3:00 PM','3:30 PM','4:00 PM','4:30 PM','5:00 PM','5:30 PM','6:00 PM','6:30 PM'];
-var sd=null,st=null,dEl=document.getElementById('days'),sEl=document.getElementById('slots'),go=document.getElementById('go');
-function chk(){go.disabled=!(sd&&st&&document.getElementById('nm').value.trim());}
-days.forEach(function(x){var e=document.createElement('div');e.className='day';e.innerHTML='<small>'+W[x.getDay()]+'</small><b>'+x.getDate()+'</b><small>'+M[x.getMonth()]+'</small>';
-e.onclick=function(){[].forEach.call(dEl.children,function(c){c.classList.remove('on')});e.classList.add('on');sd=x;chk();};dEl.appendChild(e);});
-times.forEach(function(t){var e=document.createElement('div');e.className='slot';e.textContent=t;
-e.onclick=function(){[].forEach.call(sEl.children,function(c){c.classList.remove('on')});e.classList.add('on');st=t;chk();};sEl.appendChild(e);});
-document.getElementById('nm').oninput=chk;
-go.onclick=function(){var when=W[sd.getDay()]+' '+sd.getDate()+' '+M[sd.getMonth()]+' '+sd.getFullYear()+', '+st+' (Pakistan time)';
-var nm=document.getElementById('nm').value.trim(),ph=document.getElementById('ph').value.trim();
-var subj='Call booking: '+(biz||nm)+' - '+when;
-var body='Hi Cranehive team,\n\nI would like a call at this time: '+when+'.\n\nName: '+nm+(ph?'\nPhone: '+ph:'')+(biz?'\nBusiness: '+biz:'')+'\n\nThanks';
-location.href='mailto:admin@cranehive.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
-document.getElementById('form').style.display='none';document.getElementById('done').style.display='block';};
+function p2(n){return(n<10?'0':'')+n}
+function pkNow(){var f=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()),o={};f.forEach(function(x){o[x.type]=x.value});return{y:+o.year,m:+o.month,d:+o.day,mins:(+o.hour%24)*60+(+o.minute)}}
+function lbl(t){var h=+t.slice(0,2),mm=t.slice(3);return((h+11)%12+1)+':'+mm+(h<12?' AM':' PM')}
+var taken={},sd=null,st=null,dEl=document.getElementById('days'),sEl=document.getElementById('slots'),go=document.getElementById('go'),err=document.getElementById('err');
+var now=pkNow(),base=Date.UTC(now.y,now.m-1,now.d),days=[];
+for(var i=0;days.length<7&&i<10;i++){var dt=new Date(base+i*864e5);if(dt.getUTCDay()===0)continue;days.push({key:dt.getUTCFullYear()+'-'+p2(dt.getUTCMonth()+1)+'-'+p2(dt.getUTCDate()),dow:dt.getUTCDay(),d:dt.getUTCDate(),m:dt.getUTCMonth(),y:dt.getUTCFullYear(),today:i===0})}
+function free(day){var n=pkNow();return TIMES.filter(function(t){if(taken[day.key+' '+t])return false;if(day.today){var mins=+t.slice(0,2)*60+(+t.slice(3));if(mins<n.mins+60)return false}return true})}
+function chk(){var ok=sd&&st&&document.getElementById('nm').value.trim().length>1&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(document.getElementById('em').value.trim())&&document.getElementById('ph').value.replace(/\D/g,'').length>=10&&bz.value.trim().length>1;go.disabled=!ok}
+function drawSlots(){sEl.innerHTML='';st=null;var f=free(sd);if(!f.length){sEl.innerHTML='<div class="empty">No times left on this day. Please pick another day.</div>';chk();return}
+TIMES.forEach(function(t){var e=document.createElement('div'),ok=f.indexOf(t)>=0;e.className='slot'+(ok?'':' off');e.textContent=lbl(t);if(ok)e.onclick=function(){[].forEach.call(sEl.children,function(c){c.classList.remove('on')});e.classList.add('on');st=t;chk()};sEl.appendChild(e)});chk()}
+function drawDays(){dEl.innerHTML='';days.forEach(function(x){var e=document.createElement('div'),ok=free(x).length>0;e.className='day'+(ok?'':' off')+(sd===x?' on':'');e.innerHTML='<small>'+(x.today?'Today':W[x.dow])+'</small><b>'+x.d+'</b><small>'+M[x.m]+'</small>';if(ok)e.onclick=function(){sd=x;drawDays();drawSlots()};dEl.appendChild(e)})}
+drawDays();
+fetch('slots.json?t='+Date.now()).then(function(r){return r.json()}).then(function(j){(j.taken||[]).forEach(function(k){taken[k]=1});drawDays();if(sd)drawSlots()}).catch(function(){});
+['nm','em','ph','bz'].forEach(function(id){document.getElementById(id).oninput=chk});
+go.onclick=function(){if(go.disabled)return;if(document.getElementById('hp').value)return;
+var n=pkNow();if(sd.today&&(+st.slice(0,2)*60+(+st.slice(3)))<n.mins+60){err.textContent='That time has passed. Please pick a later time.';drawSlots();return}
+go.disabled=true;go.textContent='Booking...';err.textContent='';
+var key=sd.key+' '+st,b=new URLSearchParams();b.append(E.slot,key);b.append(E.name,document.getElementById('nm').value.trim());b.append(E.email,document.getElementById('em').value.trim());b.append(E.phone,document.getElementById('ph').value.trim());b.append(E.business,bz.value.trim());
+fetch(ACTION,{method:'POST',mode:'no-cors',body:b}).then(function(){var when=(sd.today?'today':W[sd.dow]+' '+sd.d+' '+M[sd.m])+' at '+lbl(st)+' (Pakistan time)';document.getElementById('form').style.display='none';document.getElementById('done').style.display='block';document.getElementById('dmsg').textContent='Your call is booked for '+when+'. We\'ll email your meeting link to '+document.getElementById('em').value.trim()+' in a few minutes.'}).catch(function(){go.disabled=false;go.textContent='Book this time';err.textContent='That didn\'t go through. Please check your connection and try again.'})};
 })();
 </script></body></html>
