@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book a call · Cranehive Technologies</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#f4f6fb;color:#0d1933}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:.02em}
+.dot{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#2f6bff,#7c4dff)}
+h1{font-size:28px;line-height:1.2;margin:26px 0 8px}p.sub{color:#4a5672;font-size:15px;line-height:1.55}
+.card{background:#fff;border-radius:18px;padding:18px;margin-top:20px;box-shadow:0 6px 24px rgba(13,25,51,.06)}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#7a86a3;margin-bottom:10px}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.day{flex:0 0 auto;border:1px solid #e1e6f0;border-radius:12px;padding:10px 12px;text-align:center;cursor:pointer;background:#fff;min-width:68px}
+.day b{display:block;font-size:18px}.day small{font-size:12px;color:#7a86a3}
+.day.on,.slot.on{background:#2f6bff;border-color:#2f6bff;color:#fff}.day.on small{color:#dfe7ff}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.slot{border:1px solid #e1e6f0;border-radius:10px;padding:10px 0;text-align:center;cursor:pointer;font-weight:600;font-size:14px;background:#fff}
+input{width:100%;border:1px solid #e1e6f0;border-radius:10px;padding:12px;font:inherit;font-size:15px;margin-top:8px}
+button{width:100%;margin-top:16px;border:0;border-radius:12px;padding:15px;font:inherit;font-weight:700;font-size:16px;background:#0d1933;color:#fff;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}.note{font-size:13px;color:#7a86a3;margin-top:12px;line-height:1.5}
+.done{display:none;text-align:center;padding:30px 10px}.done h2{font-size:22px;margin-bottom:8px}
+</style></head><body><div class="wrap">
+<div class="brand"><span class="dot"></span>Cranehive Technologies</div>
+<h1 id="h">Book a 15-minute website call</h1>
+<p class="sub" id="s">Pick a time that suits you. We'll walk you through your website template and answer any questions.</p>
+<div class="card" id="form">
+<div class="lbl">Day</div><div class="days" id="days"></div>
+<div class="lbl" style="margin-top:18px">Time (Pakistan time)</div><div class="slots" id="slots"></div>
+<div class="lbl" style="margin-top:18px">Your details</div>
+<input id="nm" placeholder="Your name" autocomplete="name"><input id="ph" placeholder="Phone number (optional)" autocomplete="tel" inputmode="tel">
+<button id="go" disabled>Request this time</button>
+<p class="note">This opens your email app with the request ready. Press send there, and we'll confirm your time by email.</p>
+</div>
+<div class="card done" id="done"><h2>Almost done</h2><p class="sub">Press send in your email app. We'll confirm your call by email from admin@cranehive.com.</p></div>
+</div>
+<script>
+(function(){
+var q=new URLSearchParams(location.search),biz=(q.get('b')||'').slice(0,80);
+if(biz){document.getElementById('h').textContent='Book a call about '+biz+"'s website";}
+var days=[],d=new Date(),pk=function(x){return new Date(x.toLocaleString('en-US',{timeZone:'Asia/Karachi'}))};
+var now=pk(new Date()),cur=new Date(now);cur.setHours(0,0,0,0);
+while(days.length<7){cur.setDate(cur.getDate()+1);if(cur.getDay()!==0)days.push(new Date(cur));}
+var W=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var times=['11:00 AM','11:30 AM','12:00 PM','12:30 PM','3:00 PM','3:30 PM','4:00 PM','4:30 PM','5:00 PM','5:30 PM','6:00 PM','6:30 PM'];
+var sd=null,st=null,dEl=document.getElementById('days'),sEl=document.getElementById('slots'),go=document.getElementById('go');
+function chk(){go.disabled=!(sd&&st&&document.getElementById('nm').value.trim());}
+days.forEach(function(x){var e=document.createElement('div');e.className='day';e.innerHTML='<small>'+W[x.getDay()]+'</small><b>'+x.getDate()+'</b><small>'+M[x.getMonth()]+'</small>';
+e.onclick=function(){[].forEach.call(dEl.children,function(c){c.classList.remove('on')});e.classList.add('on');sd=x;chk();};dEl.appendChild(e);});
+times.forEach(function(t){var e=document.createElement('div');e.className='slot';e.textContent=t;
+e.onclick=function(){[].forEach.call(sEl.children,function(c){c.classList.remove('on')});e.classList.add('on');st=t;chk();};sEl.appendChild(e);});
+document.getElementById('nm').oninput=chk;
+go.onclick=function(){var when=W[sd.getDay()]+' '+sd.getDate()+' '+M[sd.getMonth()]+' '+sd.getFullYear()+', '+st+' (Pakistan time)';
+var nm=document.getElementById('nm').value.trim(),ph=document.getElementById('ph').value.trim();
+var subj='Call booking: '+(biz||nm)+' - '+when;
+var body='Hi Cranehive team,\n\nI would like a call at this time: '+when+'.\n\nName: '+nm+(ph?'\nPhone: '+ph:'')+(biz?'\nBusiness: '+biz:'')+'\n\nThanks';
+location.href='mailto:admin@cranehive.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+document.getElementById('form').style.display='none';document.getElementById('done').style.display='block';};
+})();
+</script></body></html>
